@@ -33,8 +33,8 @@ npm start
 
 | № | Урок | Что узнаешь |
 |---|------|-------------|
-| 1 |👉 Введение и установка | Что такое MobX, зачем он нужен, как подключить к Vite-проекту |
-| 2 | Observable | Наблюдаемое состояние |
+| 1 | Введение и установка | Что такое MobX, зачем он нужен, как подключить к Vite-проекту |
+| 2 |👉 Observable | Наблюдаемое состояние |
 | 3 | Actions | Правильное изменение состояния |
 | 4 | Computed | Вычисляемые значения |
 | 5 | Reactions | autorun, reaction, when |
@@ -49,38 +49,34 @@ npm start
 
 ---
 
-## Урок 1: Введение и установка
+## Урок 2: Observable — наблюдаемое состояние
 
 ### 🎯 Цель
-Понять, что такое MobX, и подключить его к проекту.
+Создать первый стор с наблюдаемым полем.
 
 ### 📖 Теория
-MobX — библиотека реактивного управления состоянием. Идея простая: ты помечаешь данные как **observable** (наблюдаемые), а MobX сам отслеживает, какие компоненты их используют, и обновляет только их — без Redux-подобного boilerplate (reducers, actions-types, dispatch).
+`makeAutoObservable(this)` в конструкторе класса автоматически превращает:
+- поля → в `observable`,
+- методы → в `action`,
+- геттеры (`get`) → в `computed`.
 
-Три кита MobX:
-- **Observable state** — данные, изменения которых отслеживаются.
-- **Actions** — функции, которые эти данные изменяют.
-- **Reactions/Derivations** — всё, что реагирует на изменения (computed-значения, UI, side-эффекты).
+Это самый удобный способ для TypeScript-проектов: не нужно вручную аннотировать каждое поле.
 
-### 💻 Установка (Установлена!)
-```bash
-npm install mobx mobx-react-lite
-```
+### 💻 Пример
+```ts
+// src/stores/counterStore.ts
+import { makeAutoObservable } from "mobx";
 
-> ⚠️ Важно для Vite: классические декораторы (`@observable`) требуют дополнительной настройки babel/swc и плохо дружат со стандартным `@vitejs/plugin-react` (esbuild). В этом курсе используется функция `makeAutoObservable` — она не требует декораторов и работает из коробки.
+class CounterStore {
+  count = 0;
 
-Рекомендуемая структура проекта:
-```
-src/
-  stores/
-    counterStore.ts
-  components/
-    Counter/
-      Counter.tsx
-      Counter.module.css
-  main.tsx
-  App.tsx
+  constructor() {
+    makeAutoObservable(this);
+  }
+}
+
+export const counterStore = new CounterStore();
 ```
 
 ### ✅ Практика
-Установи `mobx` и `mobx-react-lite`, создай пустую папку `src/stores`.
+Добавь в `CounterStore` ещё одно observable-поле, например `step = 1`.
